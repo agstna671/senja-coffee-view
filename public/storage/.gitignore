@@ -1,2 +1,6 @@
 *
 !.gitignore
+!/galleries/
+!/galleries/**
+!/menus/
+!/menus/**
