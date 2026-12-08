@@ -57,6 +57,7 @@
                         @if ($heroGallery)
                             <img src="{{ $heroImage }}"
                                  alt="{{ $heroGallery->title }}"
+                                 onerror="this.onerror=null;this.src='{{ $aboutFallback }}';"
                                  class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-sm text-stone-400">
@@ -93,8 +94,7 @@
                         @if ($aboutGallery)
                             <img src="{{ $aboutSrc }}"
                                  alt="{{ $aboutGallery->title }}"
-                                 data-fallback="{{ $aboutFallback }}"
-                                 onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
+                                 onerror="this.onerror=null;this.src='{{ $aboutFallback }}';"
                                  class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-sm text-stone-400">
@@ -122,7 +122,7 @@
             </div>
         </section>
 
-        <!-- 2. Daftar Kurasi Seluruh Foto Galeri (Tanpa Kotak Berbingkai Penuh) -->
+        <!-- 2. Daftar Kurasi Seluruh Foto Galeri -->
         <section class="space-y-6">
             <div class="flex items-baseline justify-between border-b border-[#182620]/20 pb-3">
                 <div>
@@ -149,18 +149,15 @@
                                 : ($isPecel ? $pecelImage : $resolveGalleryUrl($gallery->image, $itemFallback));
                         @endphp
                         <article class="py-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                            <!-- Foto -->
                             <div class="md:col-span-4">
                                 <div class="aspect-[16/10] rounded-xl overflow-hidden bg-[#E6E1D6]">
                                     <img src="{{ $primarySrc }}"
                                          alt="{{ $gallery->title }}"
-                                         data-fallback="{{ $itemFallback }}"
-                                         onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
+                                         onerror="this.onerror=null;this.src='{{ $itemFallback }}';"
                                          class="w-full h-full object-cover">
                                 </div>
                             </div>
 
-                            <!-- Judul, Keterangan, & Status -->
                             <div class="md:col-span-5 space-y-1.5">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h3 class="text-lg font-bold text-[#182620]">
@@ -189,7 +186,6 @@
                                 @endif
                             </div>
 
-                            <!-- Aksi Penempatan & Pengelolaan -->
                             <div class="md:col-span-3 flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end justify-end gap-2.5">
                                 <div class="flex items-center gap-2">
                                     <form action="{{ route('admin.galleries.update', $gallery) }}" method="POST">
@@ -243,24 +239,4 @@
         </section>
 
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            document.querySelectorAll('img[data-fallback]').forEach(function (img) {
-                const applyFallback = function () {
-                    const fallback = img.getAttribute('data-fallback');
-                    if (fallback && img.dataset.done !== '1') {
-                        img.dataset.done = '1';
-                        img.src = fallback;
-                    }
-                };
-
-                img.addEventListener('error', applyFallback);
-
-                if (img.complete && img.naturalWidth === 0) {
-                    applyFallback();
-                }
-            });
-        });
-    </script>
 </x-app-layout>
