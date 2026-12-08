@@ -8,10 +8,10 @@
     <title>Admin &mdash; {{ config('app.name', 'Senja Coffee View') }}</title>
 
     <!-- Favicon & Preview Link -->
-    <link rel="icon" type="image/jpeg" href="{{ asset('storage/galleries/logo-senja.jpg') }}">
-    <link rel="apple-touch-icon" href="{{ asset('storage/galleries/logo-senja.jpg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-senja.jpg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-senja.jpg') }}">
     <meta property="og:title" content="Admin &mdash; {{ config('app.name', 'Senja Coffee View') }}">
-    <meta property="og:image" content="{{ asset('storage/galleries/logo-senja.jpg') }}">
+    <meta property="og:image" content="{{ asset('images/logo-senja.jpg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,9 +38,9 @@
             <div>
                 <!-- Header Brand -->
                 <div class="h-[66px] px-5 flex items-center gap-3 border-b border-[#25372F]">
-                    <img src="{{ asset('storage/galleries/logo-senja.jpg') }}"
+                    <img src="{{ asset('images/logo-senja.jpg') }}"
                          alt="Logo {{ config('app.name', 'Senja Coffee View') }}"
-                         class="w-9 h-9 rounded-full object-cover shrink-0">
+                         class="w-9 h-9 rounded-full object-cover shrink-0 border border-[#2D4239]">
                     <span class="text-base font-bold tracking-tight text-white truncate">
                         Senja Coffee View
                     </span>
