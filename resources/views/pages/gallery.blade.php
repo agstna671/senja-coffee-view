@@ -37,6 +37,8 @@
                     @php
                         $titleLower = strtolower($item->title ?? '');
                         $cleanPath = ltrim((string) ($item->image ?? ''), '/');
+                        $basename = $cleanPath !== '' ? basename($cleanPath) : '';
+
                         $isSenja = ($item->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam');
                         $isPecel = str_contains($titleLower, 'pecel');
 
@@ -50,8 +52,10 @@
                             $itemSrc = $pecelImage;
                         } elseif ($cleanPath !== '' && is_file(public_path($cleanPath))) {
                             $itemSrc = asset($cleanPath);
+                        } elseif ($basename !== '' && is_file(public_path('images/' . $basename))) {
+                            $itemSrc = asset('images/' . $basename);
                         } else {
-                            $itemSrc = asset('storage/' . $cleanPath);
+                            $itemSrc = $itemFallback;
                         }
                     @endphp
                     <figure x-on:click="lightboxOpen = true; activeFallback = $el.dataset.fallback; activeImg = $el.dataset.img; activeTitle = $el.dataset.title; activeCaption = $el.dataset.caption"
