@@ -3,7 +3,7 @@
         $heroGallery  = $galleries->firstWhere('is_hero', true);
         $aboutGallery = $galleries->firstWhere('is_about', true);
 
-        $heroFallback  = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
+        $heroImage     = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
         $aboutFallback = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
         $pecelImage    = asset('images/pecel-pakis.jpg');
     @endphp
@@ -40,10 +40,8 @@
                 <div class="lg:col-span-7 space-y-3">
                     <div class="aspect-[16/10] rounded-xl overflow-hidden bg-[#E6E1D6] relative">
                         @if ($heroGallery)
-                            <img src="{{ asset('storage/' . $heroGallery->image) }}"
+                            <img src="{{ $heroImage }}"
                                  alt="{{ $heroGallery->title }}"
-                                 data-fallback="{{ $heroFallback }}"
-                                 onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
                                  class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-sm text-stone-400">
@@ -121,15 +119,21 @@
                 <div class="divide-y divide-[#E2DDD2]">
                     @foreach ($galleries as $gallery)
                         @php
-                            $itemFallback = str_contains(strtolower($gallery->title ?? ''), 'pecel')
-                                ? $pecelImage
-                                : $aboutFallback;
+                            $titleLower = strtolower($gallery->title ?? '');
+                            $isSenjaHero = ($gallery->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam');
+                            $isPecel = str_contains($titleLower, 'pecel');
+
+                            $primarySrc = $isSenjaHero
+                                ? $heroImage
+                                : ($isPecel ? $pecelImage : asset('storage/' . $gallery->image));
+
+                            $itemFallback = $isPecel ? $pecelImage : $aboutFallback;
                         @endphp
                         <article class="py-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                             <!-- Foto -->
                             <div class="md:col-span-4">
                                 <div class="aspect-[16/10] rounded-xl overflow-hidden bg-[#E6E1D6]">
-                                    <img src="{{ asset('storage/' . $gallery->image) }}"
+                                    <img src="{{ $primarySrc }}"
                                          alt="{{ $gallery->title }}"
                                          data-fallback="{{ $itemFallback }}"
                                          onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
@@ -220,24 +224,4 @@
         </section>
 
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            document.querySelectorAll('img[data-fallback]').forEach(function (img) {
-                const applyFallback = function () {
-                    const fallback = img.getAttribute('data-fallback');
-                    if (fallback && img.dataset.done !== '1') {
-                        img.dataset.done = '1';
-                        img.src = fallback;
-                    }
-                };
-
-                img.addEventListener('error', applyFallback);
-
-                if (img.complete && img.naturalWidth === 0) {
-                    applyFallback();
-                }
-            });
-        });
-    </script>
 </x-app-layout>
