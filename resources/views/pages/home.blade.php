@@ -18,7 +18,7 @@
 
     $heroImage = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
     $aboutFallbackImage = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
-    $galleryFallbackImage = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
+    $pecelImage = asset('images/pecel-pakis.jpg');
 @endphp
 
 <!-- 1. HERO -->
@@ -120,7 +120,7 @@
                         @if ($menu->photo)
                             <img src="{{ asset('storage/' . $menu->photo) }}"
                                  alt="{{ $menu->name }}"
-                                 onerror="this.onerror=null;this.src='{{ $galleryFallbackImage }}';"
+                                 onerror="this.onerror=null;this.src='{{ $aboutFallbackImage }}';"
                                  class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
                         @endif
                     </div>
@@ -168,11 +168,16 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach ($homeGalleries as $item)
+                @php
+                    $galleryFallback = str_contains(strtolower($item->title ?? ''), 'pecel')
+                        ? $pecelImage
+                        : $aboutFallbackImage;
+                @endphp
                 <figure class="group">
                     <div class="aspect-[4/3] rounded-xl overflow-hidden bg-[#E6E1D6]">
                         <img src="{{ asset('storage/' . $item->image) }}"
                              alt="{{ $item->title }}"
-                             onerror="this.onerror=null;this.src='{{ $galleryFallbackImage }}';"
+                             onerror="this.onerror=null;this.src='{{ $galleryFallback }}';"
                              class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
                     </div>
                     <figcaption class="mt-2.5 text-sm font-medium text-[#182620]">

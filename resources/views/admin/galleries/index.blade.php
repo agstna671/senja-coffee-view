@@ -2,7 +2,10 @@
     @php
         $heroGallery  = $galleries->firstWhere('is_hero', true);
         $aboutGallery = $galleries->firstWhere('is_about', true);
-        $fallbackImage = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
+
+        $heroFallback  = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
+        $aboutFallback = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
+        $pecelImage    = asset('images/pecel-pakis.jpg');
     @endphp
 
     <x-slot name="header">
@@ -39,7 +42,7 @@
                         @if ($heroGallery)
                             <img src="{{ asset('storage/' . $heroGallery->image) }}"
                                  alt="{{ $heroGallery->title }}"
-                                 onerror="this.onerror=null;this.src='{{ $fallbackImage }}';"
+                                 onerror="this.onerror=null;this.src='{{ $heroFallback }}';"
                                  class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-sm text-stone-400">
@@ -71,7 +74,7 @@
                         @if ($aboutGallery)
                             <img src="{{ asset('storage/' . $aboutGallery->image) }}"
                                  alt="{{ $aboutGallery->title }}"
-                                 onerror="this.onerror=null;this.src='{{ $fallbackImage }}';"
+                                 onerror="this.onerror=null;this.src='{{ $aboutFallback }}';"
                                  class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-sm text-stone-400">
@@ -115,13 +118,18 @@
             @else
                 <div class="divide-y divide-[#E2DDD2]">
                     @foreach ($galleries as $gallery)
+                        @php
+                            $itemFallback = str_contains(strtolower($gallery->title ?? ''), 'pecel')
+                                ? $pecelImage
+                                : $aboutFallback;
+                        @endphp
                         <article class="py-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                             <!-- Foto -->
                             <div class="md:col-span-4">
                                 <div class="aspect-[16/10] rounded-xl overflow-hidden bg-[#E6E1D6]">
                                     <img src="{{ asset('storage/' . $gallery->image) }}"
                                          alt="{{ $gallery->title }}"
-                                         onerror="this.onerror=null;this.src='{{ $fallbackImage }}';"
+                                         onerror="this.onerror=null;this.src='{{ $itemFallback }}';"
                                          class="w-full h-full object-cover">
                                 </div>
                             </div>
