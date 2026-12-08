@@ -56,6 +56,8 @@
                         $isNyemil     = str_contains($titleLower, 'nyemil');
                         $isNgemie     = str_contains($titleLower, 'ngemie');
 
+                        $citylightAlt = str_contains($titleLower, 'senja coffee') ? $ngemieImage : $nyemilImage;
+
                         if ($isSenja) {
                             $itemFallback = $heroFallback;
                         } elseif ($isPecel) {
@@ -63,7 +65,7 @@
                         } elseif ($isHirukPikuk) {
                             $itemFallback = $hirukPikukImage;
                         } elseif ($isCitylight) {
-                            $itemFallback = $ngemieImage;
+                            $itemFallback = $citylightAlt;
                         } elseif ($isNyemil) {
                             $itemFallback = $nyemilImage;
                         } elseif ($isNgemie) {
@@ -79,7 +81,7 @@
                         } elseif ($isHirukPikuk && is_file(public_path('images/hiruk pikuk-senja.jpg'))) {
                             $itemSrc = $hirukPikukImage;
                         } elseif ($isCitylight && is_file(public_path('images/ngemie-with-view.jpg'))) {
-                            $itemSrc = $ngemieImage;
+                            $itemSrc = $citylightAlt;
                         } elseif ($isNyemil && is_file(public_path('images/nyemil-senja.jpg'))) {
                             $itemSrc = $nyemilImage;
                         } elseif ($isNgemie && is_file(public_path('images/ngemie-with-view.jpg'))) {
