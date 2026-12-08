@@ -6,17 +6,6 @@
     $pecelImage = asset('images/pecel-pakis.jpg');
     $defaultFallback = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
     $heroFallback = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
-
-    $resolveGalleryAsset = function (?string $path, string $fallback) {
-        $clean = ltrim((string) $path, '/');
-        if ($clean === '') {
-            return $fallback;
-        }
-        if (is_file(public_path($clean))) {
-            return asset($clean);
-        }
-        return asset('storage/' . $clean);
-    };
 @endphp
 
 <section x-data="{ lightboxOpen: false, activeImg: '', activeTitle: '', activeCaption: '', activeFallback: '{{ $defaultFallback }}' }"
@@ -47,6 +36,7 @@
                 @foreach ($galleries as $item)
                     @php
                         $titleLower = strtolower($item->title ?? '');
+                        $cleanPath = ltrim((string) ($item->image ?? ''), '/');
                         $isSenja = ($item->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam');
                         $isPecel = str_contains($titleLower, 'pecel');
 
@@ -54,16 +44,21 @@
                             ? $heroFallback
                             : ($isPecel ? $pecelImage : $defaultFallback);
 
-                        $itemSrc = $isSenja
-                            ? $heroFallback
-                            : ($isPecel ? $pecelImage : $resolveGalleryAsset($item->image, $itemFallback));
-
-                        $safeTitle = json_encode($item->title ?? '', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
-                        $safeCaption = json_encode($item->caption ?? '', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
-                        $safeSrc = json_encode($itemSrc, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
-                        $safeFallback = json_encode($itemFallback, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+                        if ($isSenja) {
+                            $itemSrc = $heroFallback;
+                        } elseif ($isPecel) {
+                            $itemSrc = $pecelImage;
+                        } elseif ($cleanPath !== '' && is_file(public_path($cleanPath))) {
+                            $itemSrc = asset($cleanPath);
+                        } else {
+                            $itemSrc = asset('storage/' . $cleanPath);
+                        }
                     @endphp
-                    <figure @click="lightboxOpen = true; activeFallback = {{ $safeFallback }}; activeImg = {{ $safeSrc }}; activeTitle = {{ $safeTitle }}; activeCaption = {{ $safeCaption }}"
+                    <figure x-on:click="lightboxOpen = true; activeFallback = $el.dataset.fallback; activeImg = $el.dataset.img; activeTitle = $el.dataset.title; activeCaption = $el.dataset.caption"
+                            data-fallback="{{ $itemFallback }}"
+                            data-img="{{ $itemSrc }}"
+                            data-title="{{ $item->title }}"
+                            data-caption="{{ $item->caption ?? '' }}"
                             class="break-inside-avoid group cursor-zoom-in">
                         <div class="rounded-xl overflow-hidden bg-[#E6E1D6]">
                             <img src="{{ $itemSrc }}"
@@ -87,17 +82,17 @@
     <!-- Lightbox -->
     <div x-show="lightboxOpen"
          x-transition.opacity
-         @click="lightboxOpen = false"
+         x-on:click="lightboxOpen = false"
          class="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 sm:p-8"
          style="display: none;">
 
-        <div @click.stop class="max-w-5xl w-full space-y-3">
+        <div x-on:click.stop class="max-w-5xl w-full space-y-3">
             <div class="flex items-center justify-between text-white">
                 <div>
                     <h3 class="text-base font-semibold" x-text="activeTitle"></h3>
                     <p class="text-xs text-stone-300" x-text="activeCaption" x-show="activeCaption"></p>
                 </div>
-                <button type="button" @click="lightboxOpen = false"
+                <button type="button" x-on:click="lightboxOpen = false"
                         class="px-3.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium text-white">
                     Tutup (Esc)
                 </button>
@@ -106,7 +101,7 @@
             <div class="rounded-xl overflow-hidden bg-black flex items-center justify-center">
                 <img :src="activeImg"
                      :alt="activeTitle"
-                     @error="$el.src = activeFallback"
+                     x-on:error="$el.src = activeFallback"
                      class="max-h-[80vh] w-auto object-contain">
             </div>
         </div>
