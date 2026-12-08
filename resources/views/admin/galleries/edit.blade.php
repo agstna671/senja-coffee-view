@@ -1,5 +1,34 @@
-\<x-app-layout>
+<x-app-layout>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" />
+
+    @php
+        $titleLower = strtolower($gallery->title ?? '');
+        $cleanPath  = ltrim((string) ($gallery->image ?? ''), '/');
+        $basename   = $cleanPath !== '' ? basename($cleanPath) : '';
+
+        $fallbacks = [
+            asset('images/hiruk pikuk-senja.jpg'),
+            asset('images/nyemil-senja.jpg'),
+            asset('images/ngemie-with-view.jpg'),
+        ];
+        $defaultFallback = $fallbacks[$gallery->id % count($fallbacks)];
+
+        if (($gallery->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam')) {
+            $currentSrc = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
+            $defaultFallback = $currentSrc;
+        } elseif (str_contains($titleLower, 'pecel')) {
+            $currentSrc = asset('images/pecel-pakis.jpg');
+            $defaultFallback = $currentSrc;
+        } elseif ($cleanPath !== '' && is_file(public_path($cleanPath))) {
+            $currentSrc = asset($cleanPath);
+        } elseif ($basename !== '' && is_file(public_path('images/' . $basename))) {
+            $currentSrc = asset('images/' . $basename);
+        } elseif ($cleanPath !== '') {
+            $currentSrc = asset('storage/' . $cleanPath);
+        } else {
+            $currentSrc = $defaultFallback;
+        }
+    @endphp
 
     <x-slot name="header">
         <div class="flex items-center justify-between w-full">
@@ -64,7 +93,11 @@
                     </div>
 
                     <div id="current-preview" class="w-72 aspect-[16/10] rounded-xl overflow-hidden border border-[#DCD6CC] bg-[#FAF9F6]">
-                        <img src="{{ asset('storage/' . $gallery->image) }}" alt="{{ $gallery->title }}" class="w-full h-full object-cover">
+                        <img id="current-preview-img"
+                             src="{{ $currentSrc }}"
+                             alt="{{ $gallery->title }}"
+                             onerror="this.onerror=null;this.src='{{ $defaultFallback }}';"
+                             class="w-full h-full object-cover">
                     </div>
                 </div>
 
@@ -88,7 +121,7 @@
                         </div>
                     </div>
                     <div class="max-h-96 overflow-hidden bg-black/5 rounded-lg">
-                        <img id="cropper-image" src="{{ asset('storage/' . $gallery->image) }}" crossorigin="anonymous" class="max-w-full block" alt="Area Potong">
+                        <img id="cropper-image" src="{{ $currentSrc }}" crossorigin="anonymous" class="max-w-full block" alt="Area Potong">
                     </div>
                 </div>
 
@@ -123,6 +156,7 @@
         const cropperWrapper = document.getElementById('cropper-wrapper');
         const cropperImage = document.getElementById('cropper-image');
         const currentPreview = document.getElementById('current-preview');
+        const currentPreviewImg = document.getElementById('current-preview-img');
         const btnCropExisting = document.getElementById('btn-crop-existing');
         const form = document.getElementById('gallery-edit-form');
         const submitBtn = document.getElementById('submit-btn');
@@ -170,7 +204,10 @@
 
         btnCropExisting.addEventListener('click', function () {
             croppedImageInput.value = '';
-            initCropper("{{ asset('storage/' . $gallery->image) }}");
+            const activeSrc = (currentPreviewImg && currentPreviewImg.currentSrc)
+                ? currentPreviewImg.currentSrc
+                : "{{ $currentSrc }}";
+            initCropper(activeSrc);
         });
 
         imageInput.addEventListener('change', function (e) {
