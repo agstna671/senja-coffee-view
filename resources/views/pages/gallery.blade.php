@@ -6,6 +6,17 @@
     $pecelImage = asset('images/pecel-pakis.jpg');
     $defaultFallback = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
     $heroFallback = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
+
+    $resolveGalleryAsset = function (?string $path, string $fallback) {
+        $clean = ltrim((string) $path, '/');
+        if ($clean === '') {
+            return $fallback;
+        }
+        if (is_file(public_path($clean))) {
+            return asset($clean);
+        }
+        return asset('storage/' . $clean);
+    };
 @endphp
 
 <section x-data="{ lightboxOpen: false, activeImg: '', activeTitle: '', activeCaption: '', activeFallback: '{{ $defaultFallback }}' }"
@@ -36,14 +47,26 @@
                 @foreach ($galleries as $item)
                     @php
                         $titleLower = strtolower($item->title ?? '');
-                        $itemFallback = str_contains($titleLower, 'pecel')
-                            ? $pecelImage
-                            : (($item->is_hero ?? false) ? $heroFallback : $defaultFallback);
+                        $isSenja = ($item->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam');
+                        $isPecel = str_contains($titleLower, 'pecel');
+
+                        $itemFallback = $isSenja
+                            ? $heroFallback
+                            : ($isPecel ? $pecelImage : $defaultFallback);
+
+                        $itemSrc = $isSenja
+                            ? $heroFallback
+                            : ($isPecel ? $pecelImage : $resolveGalleryAsset($item->image, $itemFallback));
+
+                        $safeTitle = json_encode($item->title ?? '', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+                        $safeCaption = json_encode($item->caption ?? '', JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+                        $safeSrc = json_encode($itemSrc, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+                        $safeFallback = json_encode($itemFallback, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                     @endphp
-                    <figure @click="lightboxOpen = true; activeFallback = '{{ $itemFallback }}'; activeImg = '{{ asset('storage/' . $item->image) }}'; activeTitle = '{{ addslashes($item->title) }}'; activeCaption = '{{ addslashes($item->caption ?? '') }}'"
+                    <figure @click="lightboxOpen = true; activeFallback = {{ $safeFallback }}; activeImg = {{ $safeSrc }}; activeTitle = {{ $safeTitle }}; activeCaption = {{ $safeCaption }}"
                             class="break-inside-avoid group cursor-zoom-in">
                         <div class="rounded-xl overflow-hidden bg-[#E6E1D6]">
-                            <img src="{{ asset('storage/' . $item->image) }}"
+                            <img src="{{ $itemSrc }}"
                                  alt="{{ $item->title }}"
                                  onerror="this.onerror=null;this.src='{{ $itemFallback }}';"
                                  class="w-full h-auto block group-hover:scale-[1.02] transition duration-300">
