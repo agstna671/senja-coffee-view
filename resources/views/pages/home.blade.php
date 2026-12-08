@@ -15,16 +15,18 @@
         ?? $heroGallery;
 
     $homeGalleries = \App\Models\Gallery::latest()->take(6)->get();
+
+    $heroImage = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
+    $aboutFallbackImage = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
+    $galleryFallbackImage = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
 @endphp
 
 <!-- 1. HERO -->
 <section class="relative min-h-[500px] md:h-[590px] flex items-center bg-[#182620] text-white overflow-hidden">
-    @if ($heroGallery && $heroGallery->image)
-        <img src="{{ asset('storage/' . $heroGallery->image) }}"
-             alt="{{ $profile->name ?? 'Senja Coffee View' }}"
-             class="absolute inset-0 w-full h-full object-cover object-center">
-        <div class="absolute inset-0 bg-gradient-to-r from-[#111B16]/85 via-[#111B16]/45 to-transparent"></div>
-    @endif
+    <img src="{{ $heroImage }}"
+         alt="{{ $profile->name ?? 'Senja Coffee View' }}"
+         class="absolute inset-0 w-full h-full object-cover object-center">
+    <div class="absolute inset-0 bg-gradient-to-r from-[#111B16]/85 via-[#111B16]/45 to-transparent"></div>
 
     <div class="relative z-10 w-full max-w-[1160px] mx-auto px-6 md:px-10">
         <div class="max-w-xl">
@@ -64,11 +66,10 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-12 items-center">
             <div class="lg:col-span-6">
                 <div class="aspect-[16/10] rounded-xl overflow-hidden bg-[#E6E1D6]">
-                    @if ($aboutGallery && $aboutGallery->image)
-                        <img src="{{ asset('storage/' . $aboutGallery->image) }}"
-                             alt="{{ $aboutGallery->title ?? 'Suasana Senja Coffee View' }}"
-                             class="w-full h-full object-cover">
-                    @endif
+                    <img src="{{ ($aboutGallery && $aboutGallery->image) ? asset('storage/' . $aboutGallery->image) : $aboutFallbackImage }}"
+                         alt="{{ $aboutGallery->title ?? 'Suasana Senja Coffee View' }}"
+                         onerror="this.onerror=null;this.src='{{ $aboutFallbackImage }}';"
+                         class="w-full h-full object-cover">
                 </div>
             </div>
 
@@ -99,7 +100,6 @@
     </div>
 </section>
 
-
 <!-- 3. MENU ANDALAN -->
 <section class="py-16 md:py-20 border-b border-[#E2DDD2]">
     <div class="max-w-[1160px] mx-auto px-6 md:px-10 space-y-8">
@@ -120,6 +120,7 @@
                         @if ($menu->photo)
                             <img src="{{ asset('storage/' . $menu->photo) }}"
                                  alt="{{ $menu->name }}"
+                                 onerror="this.onerror=null;this.src='{{ $galleryFallbackImage }}';"
                                  class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
                         @endif
                     </div>
@@ -171,6 +172,7 @@
                     <div class="aspect-[4/3] rounded-xl overflow-hidden bg-[#E6E1D6]">
                         <img src="{{ asset('storage/' . $item->image) }}"
                              alt="{{ $item->title }}"
+                             onerror="this.onerror=null;this.src='{{ $galleryFallbackImage }}';"
                              class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
                     </div>
                     <figcaption class="mt-2.5 text-sm font-medium text-[#182620]">
