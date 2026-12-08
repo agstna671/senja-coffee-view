@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // Halaman publik
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -34,5 +35,22 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::get('cafe', [CafeProfileController::class, 'edit'])->name('cafe.edit');
     Route::put('cafe', [CafeProfileController::class, 'update'])->name('cafe.update');
 });
+
+// Akses file dari disk public secara langsung jika symlink storage di server bermasalah
+Route::get('/storage/{path}', function (string $path) {
+    $cleanPath = ltrim($path, '/');
+
+    if (str_contains($cleanPath, '..') || ! Storage::disk('public')->exists($cleanPath)) {
+        abort(404);
+    }
+
+    $fullPath = Storage::disk('public')->path($cleanPath);
+    $mimeType = Storage::disk('public')->mimeType($cleanPath) ?: 'application/octet-stream';
+
+    return response()->file($fullPath, [
+        'Content-Type'  => $mimeType,
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
+})->where('path', '.*');
 
 require __DIR__.'/auth.php';
