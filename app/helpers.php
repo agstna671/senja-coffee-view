@@ -15,9 +15,9 @@ if (! function_exists('senja_gallery_media')) {
 
         $pool = [
             $ngemieImage,
-            $nyemilImage,
             $hirukPikukImage,
             $pecelImage,
+            $nyemilImage,
         ];
 
         $isSenja      = $isHero || str_contains($titleLower, 'senja dikala menjelang malam');
@@ -38,7 +38,7 @@ if (! function_exists('senja_gallery_media')) {
         } elseif ($isNyemil) {
             $fallback = $nyemilImage;
         } elseif ($isCitylight) {
-            $fallback = $nyemilImage;
+            $fallback = $ngemieImage;
         } else {
             $fallback = $pool[abs($index) % count($pool)];
         }
@@ -53,8 +53,6 @@ if (! function_exists('senja_gallery_media')) {
             $src = $ngemieImage;
         } elseif ($isNyemil && is_file(public_path('images/nyemil-senja.jpg'))) {
             $src = $nyemilImage;
-        } elseif ($isCitylight) {
-            $src = $fallback;
         } elseif ($cleanPath !== '' && is_file(public_path($cleanPath))) {
             $src = asset($cleanPath);
         } elseif ($basename !== '' && is_file(public_path('images/' . $basename))) {
