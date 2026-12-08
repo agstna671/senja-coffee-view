@@ -8,6 +8,10 @@
         $heroPhoto  = $allGalleries->firstWhere('is_hero', true);
         $aboutPhoto = $allGalleries->firstWhere('is_about', true);
         $profile    = \App\Models\CafeProfile::first();
+
+        $heroFallback  = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
+        $aboutFallback = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
+        $pecelImage    = asset('images/pecel-pakis.jpg');
     @endphp
 
     <x-slot name="header">
@@ -91,7 +95,7 @@
                 <figure class="lg:col-span-7 group">
                     <div class="aspect-[16/10] rounded-xl overflow-hidden bg-[#E6E1D6] relative">
                         @if ($heroPhoto)
-                            <img src="{{ asset('storage/' . $heroPhoto->image) }}"
+                            <img src="{{ $heroFallback }}"
                                  alt="{{ $heroPhoto->title }}"
                                  class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500">
                         @else
@@ -124,6 +128,8 @@
                         @if ($aboutPhoto)
                             <img src="{{ asset('storage/' . $aboutPhoto->image) }}"
                                  alt="{{ $aboutPhoto->title }}"
+                                 data-fallback="{{ $aboutFallback }}"
+                                 onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
                                  class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-sm text-stone-400">
@@ -173,11 +179,20 @@
                 @else
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 divide-y sm:divide-y-0 divide-[#E2DDD2]">
                         @foreach ($featuredMenus as $item)
+                            @php
+                                $menuFallback = str_contains(strtolower($item->name ?? ''), 'pecel')
+                                    ? $pecelImage
+                                    : $aboutFallback;
+                            @endphp
                             <a href="{{ route('admin.menus.edit', $item) }}"
                                class="group py-3.5 sm:border-b sm:border-[#E2DDD2] flex items-center gap-3.5">
                                 <div class="w-14 h-14 rounded-xl overflow-hidden bg-[#E6E1D6] shrink-0">
                                     @if ($item->photo)
-                                        <img src="{{ asset('storage/' . $item->photo) }}" alt="{{ $item->name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                        <img src="{{ asset('storage/' . $item->photo) }}"
+                                             alt="{{ $item->name }}"
+                                             data-fallback="{{ $menuFallback }}"
+                                             onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                                     @endif
                                 </div>
 
@@ -246,4 +261,24 @@
         </section>
 
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('img[data-fallback]').forEach(function (img) {
+                const applyFallback = function () {
+                    const fallback = img.getAttribute('data-fallback');
+                    if (fallback && img.dataset.done !== '1') {
+                        img.dataset.done = '1';
+                        img.src = fallback;
+                    }
+                };
+
+                img.addEventListener('error', applyFallback);
+
+                if (img.complete && img.naturalWidth === 0) {
+                    applyFallback();
+                }
+            });
+        });
+    </script>
 </x-app-layout>
