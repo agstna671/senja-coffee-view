@@ -1,10 +1,9 @@
-
 <x-guest-layout>
 
     <!-- Header Kedai -->
     <div style="display:flex; align-items:center; gap:14px; padding-bottom:20px; border-bottom:1px solid #EAE4DB; margin-bottom:24px;">
 
-        <img src="{{ asset('storage/galleries/logo-senja.jpg') }}"
+        <img src="{{ asset('images/logo-senja.jpg') }}"
              alt="Logo Senja Coffee View"
              style="width:54px; height:54px; min-width:54px; border-radius:50%; object-fit:cover; border:1px solid #E5DED4;">
 
