@@ -15,7 +15,11 @@
             if (is_file(public_path($clean))) {
                 return asset($clean);
             }
-            return asset('storage/' . $clean);
+            $basename = basename($clean);
+            if ($basename !== '' && is_file(public_path('images/' . $basename))) {
+                return asset('images/' . $basename);
+            }
+            return $fallback;
         };
     @endphp
 
