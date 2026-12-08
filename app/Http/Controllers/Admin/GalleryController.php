@@ -41,7 +41,7 @@ class GalleryController extends Controller
 
         $path = $this->resolveUploadedImage($request);
 
-        if (! $path || ! Storage::disk('public')->exists($path)) {
+        if (! $path || ! $this->galleryFileExists($path)) {
             return back()->withInput()->withErrors([
                 'image' => 'File gambar gagal disimpan ke folder galeri.',
             ]);
@@ -88,14 +88,14 @@ class GalleryController extends Controller
         $newPath = $this->resolveUploadedImage($request);
 
         if ($newPath) {
-            if (! Storage::disk('public')->exists($newPath)) {
+            if (! $this->galleryFileExists($newPath)) {
                 return back()->withInput()->withErrors([
                     'image' => 'File gambar hasil edit gagal disimpan.',
                 ]);
             }
 
-            if ($gallery->image && Storage::disk('public')->exists($gallery->image)) {
-                Storage::disk('public')->delete($gallery->image);
+            if ($gallery->image) {
+                $this->deleteGalleryFile($gallery->image);
             }
 
             $updateData['image'] = $newPath;
@@ -109,8 +109,8 @@ class GalleryController extends Controller
 
     public function destroy(Gallery $gallery)
     {
-        if ($gallery->image && Storage::disk('public')->exists($gallery->image)) {
-            Storage::disk('public')->delete($gallery->image);
+        if ($gallery->image) {
+            $this->deleteGalleryFile($gallery->image);
         }
 
         $gallery->delete();
@@ -141,7 +141,18 @@ class GalleryController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            return $request->file('image')->store('galleries', 'public');
+            $file = $request->file('image');
+            $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg');
+            $filename = 'galleries/' . Str::random(40) . '.' . $ext;
+            $targetDir = public_path('galleries');
+
+            if (! is_dir($targetDir) && ! mkdir($targetDir, 0755, true) && ! is_dir($targetDir)) {
+                return null;
+            }
+
+            $file->move($targetDir, basename($filename));
+
+            return is_file(public_path($filename)) ? $filename : null;
         }
 
         return null;
@@ -161,9 +172,34 @@ class GalleryController extends Controller
             return null;
         }
 
-        $filename = 'galleries/' . Str::random(40) . '.' . $ext;
-        $saved = Storage::disk('public')->put($filename, $binary);
+        $targetDir = public_path('galleries');
+        if (! is_dir($targetDir) && ! mkdir($targetDir, 0755, true) && ! is_dir($targetDir)) {
+            return null;
+        }
 
-        return $saved ? $filename : null;
+        $filename = 'galleries/' . Str::random(40) . '.' . $ext;
+        $saved = file_put_contents(public_path($filename), $binary);
+
+        return $saved !== false ? $filename : null;
+    }
+
+    private function galleryFileExists(string $path): bool
+    {
+        $cleanPath = ltrim($path, '/');
+
+        return is_file(public_path($cleanPath)) || Storage::disk('public')->exists($cleanPath);
+    }
+
+    private function deleteGalleryFile(string $path): void
+    {
+        $cleanPath = ltrim($path, '/');
+
+        if (is_file(public_path($cleanPath))) {
+            @unlink(public_path($cleanPath));
+        }
+
+        if (Storage::disk('public')->exists($cleanPath)) {
+            Storage::disk('public')->delete($cleanPath);
+        }
     }
 }
