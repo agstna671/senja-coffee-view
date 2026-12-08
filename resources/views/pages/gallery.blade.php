@@ -2,7 +2,13 @@
 
 @section('content')
 
-<section x-data="{ lightboxOpen: false, activeImg: '', activeTitle: '', activeCaption: '' }"
+@php
+    $pecelImage = asset('images/pecel-pakis.jpg');
+    $defaultFallback = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
+    $heroFallback = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
+@endphp
+
+<section x-data="{ lightboxOpen: false, activeImg: '', activeTitle: '', activeCaption: '', activeFallback: '{{ $defaultFallback }}' }"
          @keydown.escape.window="lightboxOpen = false"
          class="bg-[#F5F2EB] text-[#1C2420] min-h-screen">
 
@@ -28,11 +34,18 @@
         @else
             <div class="columns-1 sm:columns-2 gap-7 space-y-7">
                 @foreach ($galleries as $item)
-                    <figure @click="lightboxOpen = true; activeImg = '{{ asset('storage/' . $item->image) }}'; activeTitle = '{{ addslashes($item->title) }}'; activeCaption = '{{ addslashes($item->caption ?? '') }}'"
+                    @php
+                        $titleLower = strtolower($item->title ?? '');
+                        $itemFallback = str_contains($titleLower, 'pecel')
+                            ? $pecelImage
+                            : (($item->is_hero ?? false) ? $heroFallback : $defaultFallback);
+                    @endphp
+                    <figure @click="lightboxOpen = true; activeFallback = '{{ $itemFallback }}'; activeImg = '{{ asset('storage/' . $item->image) }}'; activeTitle = '{{ addslashes($item->title) }}'; activeCaption = '{{ addslashes($item->caption ?? '') }}'"
                             class="break-inside-avoid group cursor-zoom-in">
                         <div class="rounded-xl overflow-hidden bg-[#E6E1D6]">
                             <img src="{{ asset('storage/' . $item->image) }}"
                                  alt="{{ $item->title }}"
+                                 onerror="this.onerror=null;this.src='{{ $itemFallback }}';"
                                  class="w-full h-auto block group-hover:scale-[1.02] transition duration-300">
                         </div>
 
@@ -68,7 +81,10 @@
             </div>
 
             <div class="rounded-xl overflow-hidden bg-black flex items-center justify-center">
-                <img :src="activeImg" :alt="activeTitle" class="max-h-[80vh] w-auto object-contain">
+                <img :src="activeImg"
+                     :alt="activeTitle"
+                     @error="$el.src = activeFallback"
+                     class="max-h-[80vh] w-auto object-contain">
             </div>
         </div>
     </div>
