@@ -220,4 +220,24 @@
         </section>
 
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('img[data-fallback]').forEach(function (img) {
+                const applyFallback = function () {
+                    const fallback = img.getAttribute('data-fallback');
+                    if (fallback && img.dataset.done !== '1') {
+                        img.dataset.done = '1';
+                        img.src = fallback;
+                    }
+                };
+
+                img.addEventListener('error', applyFallback);
+
+                if (img.complete && img.naturalWidth === 0) {
+                    applyFallback();
+                }
+            });
+        });
+    </script>
 </x-app-layout>
