@@ -34,7 +34,7 @@ if (! function_exists('senja_gallery_media')) {
         } elseif ($isHirukPikuk) {
             $fallback = $hirukPikukImage;
         } elseif ($isCitylight) {
-            $fallback = str_contains($titleLower, 'senja coffee') ? $ngemieImage : $nyemilImage;
+            $fallback = $ngemieImage;
         } elseif ($isNyemil) {
             $fallback = $nyemilImage;
         } elseif ($isNgemie) {
@@ -49,8 +49,8 @@ if (! function_exists('senja_gallery_media')) {
             $src = $pecelImage;
         } elseif ($isHirukPikuk && is_file(public_path('images/hiruk pikuk-senja.jpg'))) {
             $src = $hirukPikukImage;
-        } elseif ($isCitylight) {
-            $src = $fallback;
+        } elseif ($isCitylight && is_file(public_path('images/ngemie-with-view.jpg'))) {
+            $src = $ngemieImage;
         } elseif ($cleanPath !== '' && is_file(public_path($cleanPath))) {
             $src = asset($cleanPath);
         } elseif ($basename !== '' && is_file(public_path('images/' . $basename))) {

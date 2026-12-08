@@ -3,27 +3,23 @@
         $heroGallery  = $galleries->firstWhere('is_hero', true);
         $aboutGallery = $galleries->firstWhere('is_about', true);
 
-        $heroImage     = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
-        $pecelImage    = asset('images/pecel-pakis.jpg');
-        $fallbacks = [
-            asset('images/hiruk pikuk-senja.jpg'),
-            asset('images/nyemil-senja.jpg'),
-            asset('images/ngemie-with-view.jpg'),
-        ];
+        $heroMedia = $heroGallery
+            ? senja_gallery_media(
+                $heroGallery->title ?? null,
+                $heroGallery->image ?? null,
+                0,
+                true
+            )
+            : null;
 
-        $resolveGalleryUrl = function (?string $path, string $fallback) {
-            $clean = ltrim((string) $path, '/');
-            if ($clean === '') {
-                return $fallback;
-            }
-            if (is_file(public_path($clean))) {
-                return asset($clean);
-            }
-            if (str_starts_with($clean, 'storage/')) {
-                return asset($clean);
-            }
-            return asset('storage/' . $clean);
-        };
+        $aboutMedia = $aboutGallery
+            ? senja_gallery_media(
+                $aboutGallery->title ?? null,
+                $aboutGallery->image ?? null,
+                1,
+                (bool) ($aboutGallery->is_hero ?? false)
+            )
+            : null;
     @endphp
 
     <x-slot name="header">
@@ -57,10 +53,10 @@
                 <!-- Slot Background Utama -->
                 <div class="lg:col-span-7 space-y-3">
                     <div class="aspect-[16/10] rounded-xl overflow-hidden bg-[#E6E1D6] relative">
-                        @if ($heroGallery)
-                            <img src="{{ $heroImage }}"
+                        @if ($heroGallery && $heroMedia)
+                            <img src="{{ $heroMedia['src'] }}"
                                  alt="{{ $heroGallery->title }}"
-                                 onerror="this.onerror=null;this.src='{{ $fallbacks[0] }}';"
+                                 onerror="this.onerror=null;this.src='{{ $heroMedia['fallback'] }}';"
                                  class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-sm text-stone-400">
@@ -88,17 +84,11 @@
 
                 <!-- Slot Foto Tentang Kami -->
                 <div class="lg:col-span-5 space-y-3">
-                    @php
-                        $aboutFallback = $fallbacks[1];
-                        $aboutSrc = $aboutGallery
-                            ? $resolveGalleryUrl($aboutGallery->image, $aboutFallback)
-                            : $aboutFallback;
-                    @endphp
                     <div class="aspect-[4/3] rounded-xl overflow-hidden bg-[#E6E1D6] relative">
-                        @if ($aboutGallery)
-                            <img src="{{ $aboutSrc }}"
+                        @if ($aboutGallery && $aboutMedia)
+                            <img src="{{ $aboutMedia['src'] }}"
                                  alt="{{ $aboutGallery->title }}"
-                                 onerror="this.onerror=null;this.src='{{ $aboutFallback }}';"
+                                 onerror="this.onerror=null;this.src='{{ $aboutMedia['fallback'] }}';"
                                  class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-sm text-stone-400">
@@ -143,21 +133,19 @@
                 <div class="divide-y divide-[#E2DDD2]">
                     @foreach ($galleries as $gallery)
                         @php
-                            $titleLower = strtolower($gallery->title ?? '');
-                            $isSenjaHero = ($gallery->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam');
-                            $isPecel = str_contains($titleLower, 'pecel');
-                            $itemFallback = $isPecel ? $pecelImage : $fallbacks[$loop->index % count($fallbacks)];
-
-                            $primarySrc = $isSenjaHero
-                                ? $heroImage
-                                : ($isPecel ? $pecelImage : $resolveGalleryUrl($gallery->image, $itemFallback));
+                            $media = senja_gallery_media(
+                                $gallery->title ?? null,
+                                $gallery->image ?? null,
+                                $loop->index ?? ($gallery->id ?? 0),
+                                (bool) ($gallery->is_hero ?? false)
+                            );
                         @endphp
                         <article class="py-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                             <div class="md:col-span-4">
                                 <div class="aspect-[16/10] rounded-xl overflow-hidden bg-[#E6E1D6]">
-                                    <img src="{{ $primarySrc }}"
+                                    <img src="{{ $media['src'] }}"
                                          alt="{{ $gallery->title }}"
-                                         onerror="this.onerror=null;this.src='{{ $itemFallback }}';"
+                                         onerror="this.onerror=null;this.src='{{ $media['fallback'] }}';"
                                          class="w-full h-full object-cover">
                                 </div>
                             </div>
