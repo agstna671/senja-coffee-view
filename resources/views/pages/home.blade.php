@@ -19,6 +19,17 @@
     $heroImage = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
     $aboutFallbackImage = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
     $pecelImage = asset('images/pecel-pakis.jpg');
+
+    $resolveAssetUrl = function (?string $path, string $fallback) {
+        $clean = ltrim((string) $path, '/');
+        if ($clean === '') {
+            return $fallback;
+        }
+        if (is_file(public_path($clean))) {
+            return asset($clean);
+        }
+        return asset('storage/' . $clean);
+    };
 @endphp
 
 <!-- 1. HERO -->
@@ -64,11 +75,17 @@
 <section class="py-12 md:py-16 border-b border-[#E2DDD2]">
     <div class="max-w-[1160px] mx-auto px-6 md:px-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-12 items-center">
+            @php
+                $aboutSrc = ($aboutGallery && $aboutGallery->image)
+                    ? $resolveAssetUrl($aboutGallery->image, $aboutFallbackImage)
+                    : $aboutFallbackImage;
+            @endphp
             <div class="lg:col-span-6">
                 <div class="aspect-[16/10] rounded-xl overflow-hidden bg-[#E6E1D6]">
-                    <img src="{{ ($aboutGallery && $aboutGallery->image) ? asset('storage/' . $aboutGallery->image) : $aboutFallbackImage }}"
+                    <img src="{{ $aboutSrc }}"
                          alt="{{ $aboutGallery->title ?? 'Suasana Senja Coffee View' }}"
-                         onerror="this.onerror=null;this.src='{{ $aboutFallbackImage }}';"
+                         data-fallback="{{ $aboutFallbackImage }}"
+                         onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
                          class="w-full h-full object-cover">
                 </div>
             </div>
@@ -115,12 +132,20 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
             @foreach ($featuredMenus as $menu)
+                @php
+                    $menuNameLower = strtolower($menu->name ?? '');
+                    $menuFallback = str_contains($menuNameLower, 'pecel') ? $pecelImage : $aboutFallbackImage;
+                    $menuSrc = $menu->photo
+                        ? (str_contains($menuNameLower, 'pecel') ? $pecelImage : $resolveAssetUrl($menu->photo, $menuFallback))
+                        : $menuFallback;
+                @endphp
                 <article class="group flex flex-col">
                     <div class="aspect-[4/3] rounded-xl overflow-hidden bg-[#E6E1D6]">
                         @if ($menu->photo)
-                            <img src="{{ asset('storage/' . $menu->photo) }}"
+                            <img src="{{ $menuSrc }}"
                                  alt="{{ $menu->name }}"
-                                 onerror="this.onerror=null;this.src='{{ $aboutFallbackImage }}';"
+                                 data-fallback="{{ $menuFallback }}"
+                                 onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
                                  class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
                         @endif
                     </div>
@@ -169,15 +194,24 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach ($homeGalleries as $item)
                 @php
-                    $galleryFallback = str_contains(strtolower($item->title ?? ''), 'pecel')
-                        ? $pecelImage
-                        : $aboutFallbackImage;
+                    $titleLower = strtolower($item->title ?? '');
+                    $isSenja = ($item->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam');
+                    $isPecel = str_contains($titleLower, 'pecel');
+
+                    $galleryFallback = $isSenja
+                        ? $heroImage
+                        : ($isPecel ? $pecelImage : $aboutFallbackImage);
+
+                    $gallerySrc = $isSenja
+                        ? $heroImage
+                        : ($isPecel ? $pecelImage : $resolveAssetUrl($item->image, $galleryFallback));
                 @endphp
                 <figure class="group">
                     <div class="aspect-[4/3] rounded-xl overflow-hidden bg-[#E6E1D6]">
-                        <img src="{{ asset('storage/' . $item->image) }}"
+                        <img src="{{ $gallerySrc }}"
                              alt="{{ $item->title }}"
-                             onerror="this.onerror=null;this.src='{{ $galleryFallback }}';"
+                             data-fallback="{{ $galleryFallback }}"
+                             onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
                              class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
                     </div>
                     <figcaption class="mt-2.5 text-sm font-medium text-[#182620]">
@@ -188,5 +222,25 @@
         </div>
     </div>
 </section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('img[data-fallback]').forEach(function (img) {
+            const applyFallback = function () {
+                const fallback = img.getAttribute('data-fallback');
+                if (fallback && img.dataset.done !== '1') {
+                    img.dataset.done = '1';
+                    img.src = fallback;
+                }
+            };
+
+            img.addEventListener('error', applyFallback);
+
+            if (img.complete && img.naturalWidth === 0) {
+                applyFallback();
+            }
+        });
+    });
+</script>
 
 @endsection
