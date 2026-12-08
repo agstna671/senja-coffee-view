@@ -3,12 +3,44 @@
 @section('content')
 
 @php
+    $heroBannerImage = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
+    $editorialFallbackImage = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
+    $pecelImage = asset('images/pecel-pakis.jpg');
+
+    $resolveAboutAsset = function (?string $path, string $fallback) {
+        $clean = ltrim((string) $path, '/');
+        if ($clean === '') {
+            return $fallback;
+        }
+        if (is_file(public_path($clean))) {
+            return asset($clean);
+        }
+        return asset('storage/' . $clean);
+    };
+
     $bannerPhoto = \App\Models\Gallery::where('is_hero', true)->first()
         ?? \App\Models\Gallery::first();
 
     $editorialPhoto = \App\Models\Gallery::where('is_about', true)->first()
         ?? \App\Models\Gallery::when($bannerPhoto, fn ($q) => $q->where('id', '!=', $bannerPhoto->id))->first()
         ?? $bannerPhoto;
+
+    $bannerTitleLower = strtolower($bannerPhoto->title ?? '');
+    $bannerSrc = ($bannerPhoto && ($bannerPhoto->is_hero ?? false || str_contains($bannerTitleLower, 'senja dikala menjelang malam')))
+        ? $heroBannerImage
+        : (($bannerPhoto && $bannerPhoto->image)
+            ? $resolveAboutAsset($bannerPhoto->image, $heroBannerImage)
+            : $heroBannerImage);
+
+    $editorialTitleLower = strtolower($editorialPhoto->title ?? '');
+    $editorialFallback = str_contains($editorialTitleLower, 'pecel')
+        ? $pecelImage
+        : $editorialFallbackImage;
+    $editorialSrc = ($editorialPhoto && $editorialPhoto->image)
+        ? (str_contains($editorialTitleLower, 'pecel')
+            ? $pecelImage
+            : $resolveAboutAsset($editorialPhoto->image, $editorialFallback))
+        : $editorialFallbackImage;
 
     $waNumber = preg_replace('/[^0-9]/', '', $profile->phone ?? '');
     if (str_starts_with($waNumber, '0')) {
@@ -24,13 +56,13 @@
 
 <!-- Header Halaman Tentang & Lokasi -->
 <section class="relative bg-[#182620] text-white border-b border-[#25372F] overflow-hidden">
-    @if ($bannerPhoto && $bannerPhoto->image)
-        <img src="{{ asset('storage/' . $bannerPhoto->image) }}"
-             alt="{{ $profile->name ?? 'Senja Coffee View' }}"
-             class="absolute inset-0 w-full h-full object-cover object-center">
-        <!-- Overlay -->
-        <div class="absolute inset-0 bg-gradient-to-r from-[#111B16]/90 via-[#111B16]/65 to-[#111B16]/30"></div>
-    @endif
+    <img src="{{ $bannerSrc }}"
+         alt="{{ $profile->name ?? 'Senja Coffee View' }}"
+         data-fallback="{{ $heroBannerImage }}"
+         onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
+         class="absolute inset-0 w-full h-full object-cover object-center">
+    <!-- Overlay -->
+    <div class="absolute inset-0 bg-gradient-to-r from-[#111B16]/90 via-[#111B16]/65 to-[#111B16]/30"></div>
 
     <div class="relative z-10 w-full px-6 md:px-14 py-14 md:py-16">
         <div class="max-w-2xl">
@@ -73,8 +105,10 @@
                 @if ($editorialPhoto && $editorialPhoto->image)
                     <figure class="pt-2">
                         <div class="aspect-[16/11] rounded-xl overflow-hidden bg-[#E6E1D6]">
-                            <img src="{{ asset('storage/' . $editorialPhoto->image) }}"
+                            <img src="{{ $editorialSrc }}"
                                  alt="{{ $editorialPhoto->title }}"
+                                 data-fallback="{{ $editorialFallback }}"
+                                 onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
                                  class="w-full h-full object-cover">
                         </div>
                         @if ($editorialPhoto->title)
@@ -172,5 +206,25 @@
         </div>
     </div>
 </section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('img[data-fallback]').forEach(function (img) {
+            const applyFallback = function () {
+                const fallback = img.getAttribute('data-fallback');
+                if (fallback && img.dataset.done !== '1') {
+                    img.dataset.done = '1';
+                    img.src = fallback;
+                }
+            };
+
+            img.addEventListener('error', applyFallback);
+
+            if (img.complete && img.naturalWidth === 0) {
+                applyFallback();
+            }
+        });
+    });
+</script>
 
 @endsection
