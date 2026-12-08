@@ -2,6 +2,7 @@
     @php
         $heroGallery  = $galleries->firstWhere('is_hero', true);
         $aboutGallery = $galleries->firstWhere('is_about', true);
+        $fallbackImage = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
     @endphp
 
     <x-slot name="header">
@@ -38,6 +39,7 @@
                         @if ($heroGallery)
                             <img src="{{ asset('storage/' . $heroGallery->image) }}"
                                  alt="{{ $heroGallery->title }}"
+                                 onerror="this.onerror=null;this.src='{{ $fallbackImage }}';"
                                  class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-sm text-stone-400">
@@ -69,6 +71,7 @@
                         @if ($aboutGallery)
                             <img src="{{ asset('storage/' . $aboutGallery->image) }}"
                                  alt="{{ $aboutGallery->title }}"
+                                 onerror="this.onerror=null;this.src='{{ $fallbackImage }}';"
                                  class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-sm text-stone-400">
@@ -118,6 +121,7 @@
                                 <div class="aspect-[16/10] rounded-xl overflow-hidden bg-[#E6E1D6]">
                                     <img src="{{ asset('storage/' . $gallery->image) }}"
                                          alt="{{ $gallery->title }}"
+                                         onerror="this.onerror=null;this.src='{{ $fallbackImage }}';"
                                          class="w-full h-full object-cover">
                                 </div>
                             </div>
