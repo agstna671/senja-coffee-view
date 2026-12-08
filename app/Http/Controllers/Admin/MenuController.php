@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Menu;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class MenuController extends Controller
 {
@@ -29,7 +30,7 @@ class MenuController extends Controller
         $data = $this->validated($request);
 
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('menus', 'public');
+            $data['photo'] = $this->storeMenuPhoto($request);
         }
 
         Menu::create($data);
@@ -50,10 +51,8 @@ class MenuController extends Controller
         $data = $this->validated($request);
 
         if ($request->hasFile('photo')) {
-            if ($menu->photo) {
-                Storage::disk('public')->delete($menu->photo);
-            }
-            $data['photo'] = $request->file('photo')->store('menus', 'public');
+            $this->deleteMenuPhoto($menu->photo);
+            $data['photo'] = $this->storeMenuPhoto($request);
         }
 
         $menu->update($data);
@@ -64,9 +63,7 @@ class MenuController extends Controller
 
     public function destroy(Menu $menu)
     {
-        if ($menu->photo) {
-            Storage::disk('public')->delete($menu->photo);
-        }
+        $this->deleteMenuPhoto($menu->photo);
 
         $menu->delete();
 
@@ -88,5 +85,38 @@ class MenuController extends Controller
         $data['is_featured']  = $request->boolean('is_featured');
 
         return $data;
+    }
+
+    private function storeMenuPhoto(Request $request): string
+    {
+        $file = $request->file('photo');
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $filename = Str::random(40) . '.' . $ext;
+        $targetDir = public_path('menus');
+
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0775, true);
+        }
+
+        $file->move($targetDir, $filename);
+
+        return 'menus/' . $filename;
+    }
+
+    private function deleteMenuPhoto(?string $photoPath): void
+    {
+        $clean = ltrim((string) $photoPath, '/');
+        if ($clean === '') {
+            return;
+        }
+
+        $fullPublicPath = public_path($clean);
+        if (is_file($fullPublicPath)) {
+            @unlink($fullPublicPath);
+        }
+
+        if (Storage::disk('public')->exists($clean)) {
+            Storage::disk('public')->delete($clean);
+        }
     }
 }

@@ -3,6 +3,11 @@
         <h1 class="text-base font-bold text-[#182620]">Daftar Menu</h1>
     </x-slot>
 
+    @php
+        $defaultMenuFallback = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
+        $pecelMenuFallback = asset('images/pecel-pakis.jpg');
+    @endphp
+
     <div class="p-6 lg:p-8 w-full space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -35,15 +40,30 @@
                     </thead>
                     <tbody class="divide-y divide-[#EFECE6] text-sm">
                         @forelse ($menus as $menu)
+                            @php
+                                $cleanPhoto = ltrim((string) ($menu->photo ?? ''), '/');
+                                $isPecel = str_contains(strtolower($menu->name ?? ''), 'pecel');
+                                $menuFallback = $isPecel ? $pecelMenuFallback : $defaultMenuFallback;
+
+                                if ($cleanPhoto === '') {
+                                    $menuSrc = $menuFallback;
+                                } elseif (is_file(public_path($cleanPhoto))) {
+                                    $menuSrc = asset($cleanPhoto);
+                                } elseif (str_starts_with($cleanPhoto, 'storage/')) {
+                                    $menuSrc = asset($cleanPhoto);
+                                } else {
+                                    $menuSrc = asset('storage/' . $cleanPhoto);
+                                }
+                            @endphp
                             <tr class="hover:bg-[#FAF9F6]/80 transition">
                                 <td class="py-3.5 px-6">
                                     <div class="flex items-center gap-3.5">
                                         <div class="w-12 h-12 rounded-xl overflow-hidden bg-stone-100 border border-stone-200/60 shrink-0">
-                                            @if ($menu->photo)
-                                                <img src="{{ asset('storage/' . $menu->photo) }}" alt="{{ $menu->name }}" class="w-full h-full object-cover">
-                                            @else
-                                                <div class="w-full h-full flex items-center justify-center text-[10px] text-stone-400">Foto</div>
-                                            @endif
+                                            <img src="{{ $menuSrc }}"
+                                                 alt="{{ $menu->name }}"
+                                                 data-fallback="{{ $menuFallback }}"
+                                                 onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
+                                                 class="w-full h-full object-cover">
                                         </div>
                                         <div class="min-w-0 max-w-md">
                                             <p class="font-bold text-[#182620] truncate">{{ $menu->name }}</p>
