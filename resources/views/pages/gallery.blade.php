@@ -4,7 +4,10 @@
 
 @php
     $pecelImage = asset('images/pecel-pakis.jpg');
-    $defaultFallback = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
+    $hirukPikukImage = asset('images/hiruk pikuk-senja.jpg');
+    $nyemilImage = asset('images/nyemil-senja.jpg');
+    $ngemieImage = asset('images/ngemie-with-view.jpg');
+    $defaultFallback = $hirukPikukImage;
     $heroFallback = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
 @endphp
 
@@ -37,19 +40,38 @@
                     @php
                         $titleLower = strtolower($item->title ?? '');
                         $cleanPath = ltrim((string) ($item->image ?? ''), '/');
+                        $basename = $cleanPath !== '' ? basename($cleanPath) : '';
+
                         $isSenja = ($item->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam');
                         $isPecel = str_contains($titleLower, 'pecel');
+                        $isHirukPikuk = str_contains($titleLower, 'hiruk pikuk');
+                        $isNyemil = str_contains($titleLower, 'nyemil');
+                        $isNgemie = str_contains($titleLower, 'ngemie');
 
                         $itemFallback = $isSenja
                             ? $heroFallback
-                            : ($isPecel ? $pecelImage : $defaultFallback);
+                            : ($isPecel
+                                ? $pecelImage
+                                : ($isHirukPikuk
+                                    ? $hirukPikukImage
+                                    : ($isNyemil
+                                        ? $nyemilImage
+                                        : ($isNgemie ? $ngemieImage : $hirukPikukImage))));
 
                         if ($isSenja) {
                             $itemSrc = $heroFallback;
                         } elseif ($isPecel) {
                             $itemSrc = $pecelImage;
+                        } elseif ($isHirukPikuk && is_file(public_path('images/hiruk pikuk-senja.jpg'))) {
+                            $itemSrc = $hirukPikukImage;
+                        } elseif ($isNyemil && is_file(public_path('images/nyemil-senja.jpg'))) {
+                            $itemSrc = $nyemilImage;
+                        } elseif ($isNgemie && is_file(public_path('images/ngemie-with-view.jpg'))) {
+                            $itemSrc = $ngemieImage;
                         } elseif ($cleanPath !== '' && is_file(public_path($cleanPath))) {
                             $itemSrc = asset($cleanPath);
+                        } elseif ($basename !== '' && is_file(public_path('images/' . $basename))) {
+                            $itemSrc = asset('images/' . $basename);
                         } else {
                             $itemSrc = asset('storage/' . $cleanPath);
                         }
