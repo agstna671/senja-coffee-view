@@ -1,4 +1,4 @@
-<x-app-layout>
+\<x-app-layout>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" />
 
     <x-slot name="header">
@@ -150,6 +150,7 @@
             highlightRatioButton('ratio-16-9');
 
             cropperImage.onload = function () {
+                if (!cropperImage.naturalWidth) return;
                 cropper = new Cropper(cropperImage, {
                     aspectRatio: activeRatio,
                     viewMode: 1,
@@ -175,6 +176,11 @@
         imageInput.addEventListener('change', function (e) {
             const file = e.target.files[0];
             croppedImageInput.value = '';
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+            cropperWrapper.classList.add('hidden');
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function (event) {
@@ -193,7 +199,7 @@
 
         form.addEventListener('submit', function (e) {
             if (isSubmitting) return;
-            if (cropper && !cropperWrapper.classList.contains('hidden')) {
+            if (cropper && !cropperWrapper.classList.contains('hidden') && cropperImage.naturalWidth > 0) {
                 e.preventDefault();
                 isSubmitting = true;
                 submitBtn.disabled = true;
@@ -203,13 +209,16 @@
                         maxHeight: 1080,
                         imageSmoothingQuality: 'high',
                     });
-                    if (canvas) {
+                    if (canvas && canvas.width > 0 && canvas.height > 0) {
                         croppedImageInput.value = canvas.toDataURL('image/jpeg', 0.9);
                     }
                 } catch (err) {
                     console.error(err);
                 }
                 form.submit();
+            } else {
+                isSubmitting = true;
+                submitBtn.disabled = true;
             }
         });
     </script>
