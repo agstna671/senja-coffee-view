@@ -16,9 +16,19 @@
 
     $homeGalleries = \App\Models\Gallery::latest()->take(6)->get();
 
-    $heroImage = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
-    $aboutFallbackImage = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
-    $pecelImage = asset('images/pecel-pakis.jpg');
+    $heroImage       = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
+    $pecelImage      = asset('images/pecel-pakis.jpg');
+    $hirukPikukImage = asset('images/hiruk pikuk-senja.jpg');
+    $nyemilImage     = asset('images/nyemil-senja.jpg');
+    $ngemieImage     = asset('images/ngemie-with-view.jpg');
+
+    $fallbackPool = [
+        $hirukPikukImage,
+        $ngemieImage,
+        $nyemilImage,
+        $pecelImage,
+    ];
+    $aboutFallbackImage = $hirukPikukImage;
 
     $resolveAssetUrl = function (?string $path, string $fallback) {
         $clean = ltrim((string) $path, '/');
@@ -28,6 +38,10 @@
         if (is_file(public_path($clean))) {
             return asset($clean);
         }
+        $basename = basename($clean);
+        if ($basename !== '' && is_file(public_path('images/' . $basename))) {
+            return asset('images/' . $basename);
+        }
         return asset('storage/' . $clean);
     };
 @endphp
@@ -36,6 +50,7 @@
 <section class="relative min-h-[500px] md:h-[590px] flex items-center bg-[#182620] text-white overflow-hidden">
     <img src="{{ $heroImage }}"
          alt="{{ $profile->name ?? 'Senja Coffee View' }}"
+         onerror="this.onerror=null;this.src='{{ $hirukPikukImage }}';"
          class="absolute inset-0 w-full h-full object-cover object-center">
     <div class="absolute inset-0 bg-gradient-to-r from-[#111B16]/85 via-[#111B16]/45 to-transparent"></div>
 
@@ -134,7 +149,14 @@
             @foreach ($featuredMenus as $menu)
                 @php
                     $menuNameLower = strtolower($menu->name ?? '');
-                    $menuFallback = str_contains($menuNameLower, 'pecel') ? $pecelImage : $aboutFallbackImage;
+                    $menuFallback = str_contains($menuNameLower, 'pecel')
+                        ? $pecelImage
+                        : (str_contains($menuNameLower, 'mie') || str_contains($menuNameLower, 'ngemie')
+                            ? $ngemieImage
+                            : (str_contains($menuNameLower, 'nyemil') || str_contains($menuNameLower, 'tahu')
+                                ? $nyemilImage
+                                : $fallbackPool[$loop->index % count($fallbackPool)]));
+
                     $menuSrc = $menu->photo
                         ? (str_contains($menuNameLower, 'pecel') ? $pecelImage : $resolveAssetUrl($menu->photo, $menuFallback))
                         : $menuFallback;
@@ -194,17 +216,44 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach ($homeGalleries as $item)
                 @php
-                    $titleLower = strtolower($item->title ?? '');
-                    $isSenja = ($item->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam');
-                    $isPecel = str_contains($titleLower, 'pecel');
+                    $titleLower   = strtolower($item->title ?? '');
+                    $cleanPath    = ltrim((string) ($item->image ?? ''), '/');
+                    $basename     = $cleanPath !== '' ? basename($cleanPath) : '';
 
-                    $galleryFallback = $isSenja
-                        ? $heroImage
-                        : ($isPecel ? $pecelImage : $aboutFallbackImage);
+                    $isSenja      = ($item->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam');
+                    $isPecel      = str_contains($titleLower, 'pecel');
+                    $isHirukPikuk = str_contains($titleLower, 'hiruk pikuk');
+                    $isCitylight  = str_contains($titleLower, 'citylight');
+                    $isNyemil     = str_contains($titleLower, 'nyemil');
+                    $isNgemie     = str_contains($titleLower, 'ngemie');
 
-                    $gallerySrc = $isSenja
-                        ? $heroImage
-                        : ($isPecel ? $pecelImage : $resolveAssetUrl($item->image, $galleryFallback));
+                    if ($isSenja) {
+                        $galleryFallback = $heroImage;
+                    } elseif ($isPecel) {
+                        $galleryFallback = $pecelImage;
+                    } elseif ($isHirukPikuk) {
+                        $galleryFallback = $hirukPikukImage;
+                    } elseif ($isCitylight) {
+                        $galleryFallback = $ngemieImage;
+                    } elseif ($isNyemil) {
+                        $galleryFallback = $nyemilImage;
+                    } elseif ($isNgemie) {
+                        $galleryFallback = $ngemieImage;
+                    } else {
+                        $galleryFallback = $fallbackPool[$loop->index % count($fallbackPool)];
+                    }
+
+                    if ($isSenja) {
+                        $gallerySrc = $heroImage;
+                    } elseif ($isPecel) {
+                        $gallerySrc = $pecelImage;
+                    } elseif ($isHirukPikuk && is_file(public_path('images/hiruk pikuk-senja.jpg'))) {
+                        $gallerySrc = $hirukPikukImage;
+                    } elseif ($isCitylight && is_file(public_path('images/ngemie-with-view.jpg'))) {
+                        $gallerySrc = $ngemieImage;
+                    } else {
+                        $gallerySrc = $resolveAssetUrl($item->image, $galleryFallback);
+                    }
                 @endphp
                 <figure class="group">
                     <div class="aspect-[4/3] rounded-xl overflow-hidden bg-[#E6E1D6]">
