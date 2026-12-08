@@ -127,10 +127,10 @@
                     </div>
 
                     <div>
-                        <label for="instagram" class="block text-[13px] font-semibold text-[#182620]">Instagram</label>
+                        <label for="instagram" class="block text-[13px] font-semibold text-[#182620]">TikTok</label>
                         <input type="text" name="instagram" id="instagram"
                                value="{{ old('instagram', $profile->instagram) }}"
-                               placeholder="@senjacoffeeview"
+                               placeholder="@senjacoffe0"
                                class="mt-1.5 block w-full rounded-md border border-[#D8D2C7] bg-white px-3.5 py-2 text-sm text-[#182620] focus:border-[#D97736] focus:outline-none">
                         @error('instagram') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
                     </div>

@@ -14,6 +14,12 @@
     if (str_starts_with($waNumber, '0')) {
         $waNumber = '62' . substr($waNumber, 1);
     }
+
+    $tiktokHandle = ltrim(trim($profile->instagram ?? 'senjacoffe0'), '@');
+    if ($tiktokHandle === '') {
+        $tiktokHandle = 'senjacoffe0';
+    }
+    $tiktokUrl = 'https://www.tiktok.com/@' . $tiktokHandle;
 @endphp
 
 <!-- Header Halaman Tentang & Lokasi -->
@@ -117,13 +123,13 @@
                             </div>
                         @endif
 
-                        @if ($profile->instagram)
+                        @if ($tiktokHandle)
                             <div class="py-3.5 flex justify-between gap-4">
-                                <dt class="text-stone-500">Instagram</dt>
+                                <dt class="text-stone-500">TikTok</dt>
                                 <dd class="font-semibold text-[#182620] text-right">
-                                    <a href="https://instagram.com/{{ ltrim($profile->instagram, '@') }}" target="_blank"
+                                    <a href="{{ $tiktokUrl }}" target="_blank"
                                        class="hover:text-[#D97736] transition">
-                                        {{ '@' . ltrim($profile->instagram, '@') }}
+                                        {{ '@' . $tiktokHandle }}
                                     </a>
                                 </dd>
                             </div>

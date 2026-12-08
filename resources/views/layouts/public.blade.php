@@ -6,6 +6,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', $profile->name ?? 'Senja Coffee View')</title>
 
+    <!-- Favicon & Preview Link -->
+    <link rel="icon" type="image/jpeg" href="{{ asset('storage/galleries/logo-senja.jpg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('storage/galleries/logo-senja.jpg') }}">
+    <meta property="og:title" content="@yield('title', $profile->name ?? 'Senja Coffee View')">
+    <meta property="og:description" content="{{ $profile->tagline ?? 'Ngopi santai sambil menikmati city light dari lereng Muria.' }}">
+    <meta property="og:image" content="{{ asset('storage/galleries/logo-senja.jpg') }}">
+    <meta property="og:type" content="website">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,7 +31,9 @@
     <header class="sticky top-0 z-50 bg-[#182620] border-b border-[#25372F] text-stone-100">
         <div class="w-full px-6 md:px-14 h-[66px] flex items-center justify-between">
             <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#D97736]"></span>
+                <img src="{{ asset('storage/galleries/logo-senja.jpg') }}"
+                     alt="Logo {{ $profile->name ?? 'Senja Coffee View' }}"
+                     class="w-9 h-9 rounded-full object-cover shrink-0">
                 <span class="text-xl font-bold tracking-tight text-white">
                     {{ $profile->name ?? 'Senja Coffee View' }}
                 </span>

@@ -14,6 +14,7 @@
         <div class="bg-white p-6 sm:p-8 rounded-2xl border border-[#E5E0D8]">
             <form id="gallery-form" action="{{ route('admin.galleries.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
+                <input type="hidden" name="cropped_image" id="cropped-image-input">
 
                 <div>
                     <label for="title" class="block text-xs font-semibold uppercase tracking-wider text-stone-600">Judul Foto</label>
@@ -71,12 +72,12 @@
                         </div>
                     </div>
                     <div class="max-h-96 overflow-hidden bg-black/5 rounded-lg">
-                        <img id="cropper-image" class="max-w-full block" alt="Preview Potong">
+                        <img id="cropper-image" crossOrigin="anonymous" class="max-w-full block" alt="Preview Potong">
                     </div>
                 </div>
 
                 <div class="pt-2 flex items-center gap-3">
-                    <button type="submit"
+                    <button type="submit" id="submit-btn"
                             class="px-6 py-2.5 rounded-xl bg-[#D97736] hover:bg-[#C26527] text-white text-xs font-bold transition">
                         Simpan Foto
                     </button>
@@ -92,26 +93,34 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
     <script>
         let cropper = null;
+        let isSubmitting = false;
         const imageInput = document.getElementById('image-input');
+        const croppedImageInput = document.getElementById('cropped-image-input');
         const cropperWrapper = document.getElementById('cropper-wrapper');
         const cropperImage = document.getElementById('cropper-image');
         const form = document.getElementById('gallery-form');
+        const submitBtn = document.getElementById('submit-btn');
 
         imageInput.addEventListener('change', function (e) {
             const file = e.target.files[0];
+            croppedImageInput.value = '';
             if (!file) return;
 
             const reader = new FileReader();
             reader.onload = function (event) {
-                cropperImage.src = event.target.result;
+                if (cropper) {
+                    cropper.destroy();
+                    cropper = null;
+                }
                 cropperWrapper.classList.remove('hidden');
-
-                if (cropper) cropper.destroy();
-                cropper = new Cropper(cropperImage, {
-                    aspectRatio: 16 / 9,
-                    viewMode: 1,
-                    autoCropArea: 1,
-                });
+                cropperImage.onload = function () {
+                    cropper = new Cropper(cropperImage, {
+                        aspectRatio: 16 / 9,
+                        viewMode: 1,
+                        autoCropArea: 1,
+                    });
+                };
+                cropperImage.src = event.target.result;
             };
             reader.readAsDataURL(file);
         });
@@ -120,17 +129,5 @@
             if (cropper) cropper.setAspectRatio(ratio);
         }
 
-        form.addEventListener('submit', function (e) {
-            if (!cropper) return;
-            e.preventDefault();
-
-            cropper.getCroppedCanvas({ maxWidth: 1920, maxHeight: 1280 }).toBlob(function (blob) {
-                const croppedFile = new File([blob], 'gallery-cropped.jpg', { type: 'image/jpeg' });
-                const dataTransfer = new DataTransfer();
-                dataTransfer.items.add(croppedFile);
-                imageInput.files = dataTransfer.files;
-                form.submit();
-            }, 'image/jpeg', 0.9);
-        });
     </script>
 </x-app-layout>

@@ -5,7 +5,9 @@
             <div class="flex items-center">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center gap-2.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#D97736]"></span>
+                    <img src="{{ asset('storage/galleries/logo-senja.jpg') }}"
+                         alt="Logo Senja Coffee View"
+                         class="w-9 h-9 rounded-full object-cover shrink-0">
                     <a href="{{ route('dashboard') }}" class="font-bold text-base tracking-tight text-white hover:text-[#F2A672] transition">
                         Senja Coffee View
                     </a>

@@ -7,6 +7,12 @@
 
     <title>Admin &mdash; {{ config('app.name', 'Senja Coffee View') }}</title>
 
+    <!-- Favicon & Preview Link -->
+    <link rel="icon" type="image/jpeg" href="{{ asset('storage/galleries/logo-senja.jpg') }}">
+    <link rel="apple-touch-icon" href="{{ asset('storage/galleries/logo-senja.jpg') }}">
+    <meta property="og:title" content="Admin &mdash; {{ config('app.name', 'Senja Coffee View') }}">
+    <meta property="og:image" content="{{ asset('storage/galleries/logo-senja.jpg') }}">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -31,9 +37,11 @@
 
             <div>
                 <!-- Header Brand -->
-                <div class="h-[66px] px-6 flex items-center gap-3 border-b border-[#25372F]">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#D97736]"></span>
-                    <span class="text-lg font-bold tracking-tight text-white">
+                <div class="h-[66px] px-5 flex items-center gap-3 border-b border-[#25372F]">
+                    <img src="{{ asset('storage/galleries/logo-senja.jpg') }}"
+                         alt="Logo {{ config('app.name', 'Senja Coffee View') }}"
+                         class="w-9 h-9 rounded-full object-cover shrink-0">
+                    <span class="text-base font-bold tracking-tight text-white truncate">
                         Senja Coffee View
                     </span>
                 </div>

@@ -15,6 +15,7 @@
             <form id="gallery-edit-form" action="{{ route('admin.galleries.update', $gallery) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="cropped_image" id="cropped-image-input">
 
                 <div>
                     <label for="title" class="block text-xs font-semibold uppercase tracking-wider text-stone-600">Judul Foto</label>
@@ -70,15 +71,24 @@
                 <!-- Area Cropper -->
                 <div id="cropper-wrapper" class="hidden space-y-3 p-4 rounded-xl border border-[#DCD6CC] bg-[#FAF9F6]">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-[#182620]">Geser kotak untuk menyesuaikan area gambar:</span>
+                        <span class="text-xs font-bold text-[#182620]">Geser / tarik sisi kotak untuk menyesuaikan area gambar:</span>
                         <div class="flex items-center gap-2 text-xs">
-                            <button type="button" onclick="setRatio(16/9)" class="px-2.5 py-1 rounded-lg bg-white border border-[#DCD6CC] hover:border-[#D97736] font-semibold">16:9 (Background)</button>
-                            <button type="button" onclick="setRatio(4/3)" class="px-2.5 py-1 rounded-lg bg-white border border-[#DCD6CC] hover:border-[#D97736] font-semibold">4:3 (Tentang / Galeri)</button>
-                            <button type="button" onclick="setRatio(NaN)" class="px-2.5 py-1 rounded-lg bg-white border border-[#DCD6CC] hover:border-[#D97736] font-semibold">Bebas</button>
+                            <button type="button" id="ratio-16-9" onclick="setRatio(16/9, 'ratio-16-9')"
+                                    class="ratio-btn px-2.5 py-1 rounded-lg bg-[#D97736] text-white border border-[#D97736] font-semibold">
+                                16:9 (Background)
+                            </button>
+                            <button type="button" id="ratio-4-3" onclick="setRatio(4/3, 'ratio-4-3')"
+                                    class="ratio-btn px-2.5 py-1 rounded-lg bg-white text-[#182620] border border-[#DCD6CC] hover:border-[#D97736] font-semibold">
+                                4:3 (Tentang / Galeri)
+                            </button>
+                            <button type="button" id="ratio-free" onclick="setRatio(NaN, 'ratio-free')"
+                                    class="ratio-btn px-2.5 py-1 rounded-lg bg-white text-[#182620] border border-[#DCD6CC] hover:border-[#D97736] font-semibold">
+                                Bebas
+                            </button>
                         </div>
                     </div>
                     <div class="max-h-96 overflow-hidden bg-black/5 rounded-lg">
-                        <img id="cropper-image" src="{{ asset('storage/' . $gallery->image) }}" class="max-w-full block" alt="Area Potong">
+                        <img id="cropper-image" src="{{ asset('storage/' . $gallery->image) }}" crossorigin="anonymous" class="max-w-full block" alt="Area Potong">
                     </div>
                 </div>
 
@@ -89,7 +99,7 @@
                 </div>
 
                 <div class="pt-2 flex items-center gap-3">
-                    <button type="submit"
+                    <button type="submit" id="submit-btn"
                             class="px-6 py-2.5 rounded-xl bg-[#D97736] hover:bg-[#C26527] text-white text-xs font-bold transition">
                         Simpan Perubahan
                     </button>
@@ -105,31 +115,66 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
     <script>
         let cropper = null;
+        let isSubmitting = false;
+        let activeRatio = 16 / 9;
+
         const imageInput = document.getElementById('image-input');
+        const croppedImageInput = document.getElementById('cropped-image-input');
         const cropperWrapper = document.getElementById('cropper-wrapper');
         const cropperImage = document.getElementById('cropper-image');
         const currentPreview = document.getElementById('current-preview');
         const btnCropExisting = document.getElementById('btn-crop-existing');
         const form = document.getElementById('gallery-edit-form');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function highlightRatioButton(btnId) {
+            document.querySelectorAll('.ratio-btn').forEach(btn => {
+                btn.classList.remove('bg-[#D97736]', 'text-white', 'border-[#D97736]');
+                btn.classList.add('bg-white', 'text-[#182620]', 'border-[#DCD6CC]');
+            });
+            const activeBtn = document.getElementById(btnId);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-[#182620]', 'border-[#DCD6CC]');
+                activeBtn.classList.add('bg-[#D97736]', 'text-white', 'border-[#D97736]');
+            }
+        }
 
         function initCropper(src) {
-            cropperImage.src = src;
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
             cropperWrapper.classList.remove('hidden');
             currentPreview.classList.add('hidden');
-            if (cropper) cropper.destroy();
-            cropper = new Cropper(cropperImage, {
-                aspectRatio: 16 / 9,
-                viewMode: 1,
-                autoCropArea: 1,
-            });
+            activeRatio = 16 / 9;
+            highlightRatioButton('ratio-16-9');
+
+            cropperImage.onload = function () {
+                cropper = new Cropper(cropperImage, {
+                    aspectRatio: activeRatio,
+                    viewMode: 1,
+                    autoCropArea: 0.85,
+                    movable: true,
+                    scalable: true,
+                    zoomable: true,
+                    cropBoxMovable: true,
+                    cropBoxResizable: true,
+                });
+            };
+            cropperImage.src = src;
+            if (cropperImage.complete && cropperImage.naturalWidth > 0) {
+                cropperImage.onload();
+            }
         }
 
         btnCropExisting.addEventListener('click', function () {
-            initCropper(cropperImage.src);
+            croppedImageInput.value = '';
+            initCropper("{{ asset('storage/' . $gallery->image) }}");
         });
 
         imageInput.addEventListener('change', function (e) {
             const file = e.target.files[0];
+            croppedImageInput.value = '';
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function (event) {
@@ -138,21 +183,34 @@
             reader.readAsDataURL(file);
         });
 
-        function setRatio(ratio) {
-            if (cropper) cropper.setAspectRatio(ratio);
+        function setRatio(ratio, btnId) {
+            activeRatio = ratio;
+            if (btnId) highlightRatioButton(btnId);
+            if (cropper) {
+                cropper.setAspectRatio(ratio);
+            }
         }
 
         form.addEventListener('submit', function (e) {
-            if (!cropper) return;
-            e.preventDefault();
-
-            cropper.getCroppedCanvas({ maxWidth: 1920, maxHeight: 1280 }).toBlob(function (blob) {
-                const croppedFile = new File([blob], 'gallery-edited.jpg', { type: 'image/jpeg' });
-                const dataTransfer = new DataTransfer();
-                dataTransfer.items.add(croppedFile);
-                imageInput.files = dataTransfer.files;
+            if (isSubmitting) return;
+            if (cropper && !cropperWrapper.classList.contains('hidden')) {
+                e.preventDefault();
+                isSubmitting = true;
+                submitBtn.disabled = true;
+                try {
+                    const canvas = cropper.getCroppedCanvas({
+                        maxWidth: 1920,
+                        maxHeight: 1080,
+                        imageSmoothingQuality: 'high',
+                    });
+                    if (canvas) {
+                        croppedImageInput.value = canvas.toDataURL('image/jpeg', 0.9);
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
                 form.submit();
-            }, 'image/jpeg', 0.9);
+            }
         });
     </script>
 </x-app-layout>

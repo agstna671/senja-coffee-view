@@ -1,30 +1,35 @@
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>{{ config('app.name', 'Senja Coffee View') }}</title>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet">
 
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
-            <div>
-                <a href="/">
-                    <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
-                </a>
-            </div>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
-                {{ $slot }}
-            </div>
+<body style="margin:0; font-family:Figtree, sans-serif; color:#302820;">
+
+    <div style="min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:30px 16px; box-sizing:border-box; background:#F4F0E8;">
+
+        <div style="width:100%; max-width:440px; box-sizing:border-box; padding:32px; background:#FFFFFF; border:1px solid #E8E1D7; border-radius:14px; box-shadow:0 8px 30px rgba(54,40,29,0.07);">
+
+            {{ $slot }}
+
         </div>
-    </body>
+
+        <a href="{{ route('home') }}"
+           style="margin-top:22px; color:#827568; font-size:13px; text-decoration:none;">
+            &larr; Kembali ke Beranda Kedai
+        </a>
+
+    </div>
+
+</body>
 </html>
