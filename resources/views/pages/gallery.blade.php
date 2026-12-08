@@ -3,19 +3,7 @@
 @section('content')
 
 @php
-    $pecelImage      = asset('images/pecel-pakis.jpg');
-    $hirukPikukImage = asset('images/hiruk pikuk-senja.jpg');
-    $nyemilImage     = asset('images/nyemil-senja.jpg');
-    $ngemieImage     = asset('images/ngemie-with-view.jpg');
-    $defaultFallback = $hirukPikukImage;
-    $heroFallback    = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
-
-    $fallbackPool = [
-        $hirukPikukImage,
-        $ngemieImage,
-        $nyemilImage,
-        $pecelImage,
-    ];
+    $defaultFallback = asset('images/hiruk pikuk-senja.jpg');
 @endphp
 
 <section x-data="{ lightboxOpen: false, activeImg: '', activeTitle: '', activeCaption: '', activeFallback: '{{ $defaultFallback }}' }"
@@ -45,65 +33,23 @@
             <div class="columns-1 sm:columns-2 gap-7 space-y-7">
                 @foreach ($galleries as $item)
                     @php
-                        $titleLower   = strtolower($item->title ?? '');
-                        $cleanPath    = ltrim((string) ($item->image ?? ''), '/');
-                        $basename     = $cleanPath !== '' ? basename($cleanPath) : '';
-
-                        $isSenja      = ($item->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam');
-                        $isPecel      = str_contains($titleLower, 'pecel');
-                        $isHirukPikuk = str_contains($titleLower, 'hiruk pikuk');
-                        $isCitylight  = str_contains($titleLower, 'citylight');
-                        $isNyemil     = str_contains($titleLower, 'nyemil');
-                        $isNgemie     = str_contains($titleLower, 'ngemie');
-
-                        $citylightAlt = str_contains($titleLower, 'senja coffee') ? $ngemieImage : $nyemilImage;
-
-                        if ($isSenja) {
-                            $itemFallback = $heroFallback;
-                        } elseif ($isPecel) {
-                            $itemFallback = $pecelImage;
-                        } elseif ($isHirukPikuk) {
-                            $itemFallback = $hirukPikukImage;
-                        } elseif ($isCitylight) {
-                            $itemFallback = $citylightAlt;
-                        } elseif ($isNyemil) {
-                            $itemFallback = $nyemilImage;
-                        } elseif ($isNgemie) {
-                            $itemFallback = $ngemieImage;
-                        } else {
-                            $itemFallback = $fallbackPool[$loop->index % count($fallbackPool)];
-                        }
-
-                        if ($isSenja) {
-                            $itemSrc = $heroFallback;
-                        } elseif ($isPecel) {
-                            $itemSrc = $pecelImage;
-                        } elseif ($isHirukPikuk && is_file(public_path('images/hiruk pikuk-senja.jpg'))) {
-                            $itemSrc = $hirukPikukImage;
-                        } elseif ($isCitylight && is_file(public_path('images/ngemie-with-view.jpg'))) {
-                            $itemSrc = $citylightAlt;
-                        } elseif ($isNyemil && is_file(public_path('images/nyemil-senja.jpg'))) {
-                            $itemSrc = $nyemilImage;
-                        } elseif ($isNgemie && is_file(public_path('images/ngemie-with-view.jpg'))) {
-                            $itemSrc = $ngemieImage;
-                        } elseif ($cleanPath !== '' && is_file(public_path($cleanPath))) {
-                            $itemSrc = asset($cleanPath);
-                        } elseif ($basename !== '' && is_file(public_path('images/' . $basename))) {
-                            $itemSrc = asset('images/' . $basename);
-                        } else {
-                            $itemSrc = asset('storage/' . $cleanPath);
-                        }
+                        $media = senja_gallery_media(
+                            $item->title ?? null,
+                            $item->image ?? null,
+                            $loop->index ?? ($item->id ?? 0),
+                            (bool) ($item->is_hero ?? false)
+                        );
                     @endphp
                     <figure x-on:click="lightboxOpen = true; activeFallback = $el.dataset.fallback; activeImg = $el.dataset.img; activeTitle = $el.dataset.title; activeCaption = $el.dataset.caption"
-                            data-fallback="{{ $itemFallback }}"
-                            data-img="{{ $itemSrc }}"
+                            data-fallback="{{ $media['fallback'] }}"
+                            data-img="{{ $media['src'] }}"
                             data-title="{{ $item->title }}"
                             data-caption="{{ $item->caption ?? '' }}"
                             class="break-inside-avoid group cursor-zoom-in">
                         <div class="rounded-xl overflow-hidden bg-[#E6E1D6]">
-                            <img src="{{ $itemSrc }}"
+                            <img src="{{ $media['src'] }}"
                                  alt="{{ $item->title }}"
-                                 onerror="this.onerror=null;this.src='{{ $itemFallback }}';"
+                                 onerror="this.onerror=null;this.src='{{ $media['fallback'] }}';"
                                  class="w-full h-auto block group-hover:scale-[1.02] transition duration-300">
                         </div>
 

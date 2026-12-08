@@ -216,50 +216,18 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach ($homeGalleries as $item)
                 @php
-                    $titleLower   = strtolower($item->title ?? '');
-                    $cleanPath    = ltrim((string) ($item->image ?? ''), '/');
-                    $basename     = $cleanPath !== '' ? basename($cleanPath) : '';
-
-                    $isSenja      = ($item->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam');
-                    $isPecel      = str_contains($titleLower, 'pecel');
-                    $isHirukPikuk = str_contains($titleLower, 'hiruk pikuk');
-                    $isCitylight  = str_contains($titleLower, 'citylight');
-                    $isNyemil     = str_contains($titleLower, 'nyemil');
-                    $isNgemie     = str_contains($titleLower, 'ngemie');
-
-                    if ($isSenja) {
-                        $galleryFallback = $heroImage;
-                    } elseif ($isPecel) {
-                        $galleryFallback = $pecelImage;
-                    } elseif ($isHirukPikuk) {
-                        $galleryFallback = $hirukPikukImage;
-                    } elseif ($isCitylight) {
-                        $galleryFallback = $ngemieImage;
-                    } elseif ($isNyemil) {
-                        $galleryFallback = $nyemilImage;
-                    } elseif ($isNgemie) {
-                        $galleryFallback = $ngemieImage;
-                    } else {
-                        $galleryFallback = $fallbackPool[$loop->index % count($fallbackPool)];
-                    }
-
-                    if ($isSenja) {
-                        $gallerySrc = $heroImage;
-                    } elseif ($isPecel) {
-                        $gallerySrc = $pecelImage;
-                    } elseif ($isHirukPikuk && is_file(public_path('images/hiruk pikuk-senja.jpg'))) {
-                        $gallerySrc = $hirukPikukImage;
-                    } elseif ($isCitylight && is_file(public_path('images/ngemie-with-view.jpg'))) {
-                        $gallerySrc = $ngemieImage;
-                    } else {
-                        $gallerySrc = $resolveAssetUrl($item->image, $galleryFallback);
-                    }
+                    $media = senja_gallery_media(
+                        $item->title ?? null,
+                        $item->image ?? null,
+                        $loop->index ?? ($item->id ?? 0),
+                        (bool) ($item->is_hero ?? false)
+                    );
                 @endphp
                 <figure class="group">
                     <div class="aspect-[4/3] rounded-xl overflow-hidden bg-[#E6E1D6]">
-                        <img src="{{ $gallerySrc }}"
+                        <img src="{{ $media['src'] }}"
                              alt="{{ $item->title }}"
-                             data-fallback="{{ $galleryFallback }}"
+                             data-fallback="{{ $media['fallback'] }}"
                              onerror="if(!this.dataset.done){this.dataset.done='1';this.src=this.dataset.fallback;}"
                              class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
                     </div>
