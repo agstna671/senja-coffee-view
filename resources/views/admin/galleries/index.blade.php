@@ -4,8 +4,12 @@
         $aboutGallery = $galleries->firstWhere('is_about', true);
 
         $heroImage     = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
-        $aboutFallback = asset('images/hiruk pikuk-senja.jpg');
         $pecelImage    = asset('images/pecel-pakis.jpg');
+        $fallbacks = [
+            asset('images/hiruk pikuk-senja.jpg'),
+            asset('images/nyemil-senja.jpg'),
+            asset('images/ngemie-with-view.jpg'),
+        ];
 
         $resolveGalleryUrl = function (?string $path, string $fallback) {
             $clean = ltrim((string) $path, '/');
@@ -15,11 +19,10 @@
             if (is_file(public_path($clean))) {
                 return asset($clean);
             }
-            $basename = basename($clean);
-            if ($basename !== '' && is_file(public_path('images/' . $basename))) {
-                return asset('images/' . $basename);
+            if (str_starts_with($clean, 'storage/')) {
+                return asset($clean);
             }
-            return $fallback;
+            return asset('storage/' . $clean);
         };
     @endphp
 
@@ -57,7 +60,7 @@
                         @if ($heroGallery)
                             <img src="{{ $heroImage }}"
                                  alt="{{ $heroGallery->title }}"
-                                 onerror="this.onerror=null;this.src='{{ $aboutFallback }}';"
+                                 onerror="this.onerror=null;this.src='{{ $fallbacks[0] }}';"
                                  class="w-full h-full object-cover">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-sm text-stone-400">
@@ -86,6 +89,7 @@
                 <!-- Slot Foto Tentang Kami -->
                 <div class="lg:col-span-5 space-y-3">
                     @php
+                        $aboutFallback = $fallbacks[1];
                         $aboutSrc = $aboutGallery
                             ? $resolveGalleryUrl($aboutGallery->image, $aboutFallback)
                             : $aboutFallback;
@@ -142,7 +146,7 @@
                             $titleLower = strtolower($gallery->title ?? '');
                             $isSenjaHero = ($gallery->is_hero ?? false) || str_contains($titleLower, 'senja dikala menjelang malam');
                             $isPecel = str_contains($titleLower, 'pecel');
-                            $itemFallback = $isPecel ? $pecelImage : $aboutFallback;
+                            $itemFallback = $isPecel ? $pecelImage : $fallbacks[$loop->index % count($fallbacks)];
 
                             $primarySrc = $isSenjaHero
                                 ? $heroImage
