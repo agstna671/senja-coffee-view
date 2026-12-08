@@ -14,18 +14,18 @@ if (! function_exists('senja_gallery_media')) {
         $ngemieImage     = asset('images/ngemie-with-view.jpg');
 
         $pool = [
-            $hirukPikukImage,
             $ngemieImage,
             $nyemilImage,
+            $hirukPikukImage,
             $pecelImage,
         ];
 
         $isSenja      = $isHero || str_contains($titleLower, 'senja dikala menjelang malam');
         $isPecel      = str_contains($titleLower, 'pecel');
         $isHirukPikuk = str_contains($titleLower, 'hiruk pikuk');
-        $isCitylight  = str_contains($titleLower, 'citylight');
-        $isNyemil     = str_contains($titleLower, 'nyemil');
         $isNgemie     = str_contains($titleLower, 'ngemie');
+        $isNyemil     = str_contains($titleLower, 'nyemil');
+        $isCitylight  = str_contains($titleLower, 'citylight');
 
         if ($isSenja) {
             $fallback = $heroImage;
@@ -33,12 +33,12 @@ if (! function_exists('senja_gallery_media')) {
             $fallback = $pecelImage;
         } elseif ($isHirukPikuk) {
             $fallback = $hirukPikukImage;
-        } elseif ($isCitylight) {
+        } elseif ($isNgemie) {
             $fallback = $ngemieImage;
         } elseif ($isNyemil) {
             $fallback = $nyemilImage;
-        } elseif ($isNgemie) {
-            $fallback = $ngemieImage;
+        } elseif ($isCitylight) {
+            $fallback = $nyemilImage;
         } else {
             $fallback = $pool[abs($index) % count($pool)];
         }
@@ -49,8 +49,12 @@ if (! function_exists('senja_gallery_media')) {
             $src = $pecelImage;
         } elseif ($isHirukPikuk && is_file(public_path('images/hiruk pikuk-senja.jpg'))) {
             $src = $hirukPikukImage;
-        } elseif ($isCitylight && is_file(public_path('images/ngemie-with-view.jpg'))) {
+        } elseif ($isNgemie && is_file(public_path('images/ngemie-with-view.jpg'))) {
             $src = $ngemieImage;
+        } elseif ($isNyemil && is_file(public_path('images/nyemil-senja.jpg'))) {
+            $src = $nyemilImage;
+        } elseif ($isCitylight) {
+            $src = $fallback;
         } elseif ($cleanPath !== '' && is_file(public_path($cleanPath))) {
             $src = asset($cleanPath);
         } elseif ($basename !== '' && is_file(public_path('images/' . $basename))) {
