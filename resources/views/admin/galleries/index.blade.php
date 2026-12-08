@@ -4,7 +4,7 @@
         $aboutGallery = $galleries->firstWhere('is_about', true);
 
         $heroImage     = asset('images/FouFqPWe00FuurqbZdykHuSNR1CJR3Jl2a54YTmh.jpg');
-        $aboutFallback = asset('images/LPoEtN4bgwKNe3aLVEisJN8VpROExytQr9dUtPYE.jpg');
+        $aboutFallback = asset('images/hiruk pikuk-senja.jpg');
         $pecelImage    = asset('images/pecel-pakis.jpg');
 
         $resolveGalleryUrl = function (?string $path, string $fallback) {
